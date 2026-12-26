@@ -1,6 +1,5 @@
 package org.mrbag.LinkCompresor.Controller;
 
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -10,13 +9,14 @@ import org.mrbag.LinkCompresor.LinkRepository;
 import org.mrbag.LinkCompresor.Entity.KeyLinkAttach;
 import org.mrbag.LinkCompresor.Entity.Link;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.connection.RedisConnection;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
 @RestController
-@RequestMapping(path = { "/api/*" })
 public class APIController {
 
 	LinkRepository repo;
@@ -26,23 +26,25 @@ public class APIController {
 		this.repo = repo;
 	}
 
-	@GetMapping("/health")
-	public ResponseEntity<?> getHealthApp() {
-		try {
-			return ResponseEntity.internalServerError()
-					.body("PONG".equalsIgnoreCase(repo.getAlias().getConnectionFactory().getConnection().ping()));
-		} catch (Exception e) {
-			return ResponseEntity.internalServerError().body(false);
+	@GetMapping("/api/health")
+	public ResponseEntity<Boolean> getHealthApp() {
+		try (RedisConnection connection = repo.getAlias().getConnectionFactory().getConnection()) {
+			if ("PONG".equalsIgnoreCase(connection.ping())) {
+				return ResponseEntity.ok(true);
+			}
+		} catch (RuntimeException e) {
+			return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(false);
 		}
+		return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(false);
 	}
 
-	@GetMapping("/{id}")
+	@GetMapping("/api/*/{id}")
 	@ResponseBody
 	public KeyLinkAttach getLinkInfo(@PathParam("id") String id) {
 		return repo.get(id);
 	}
 
-	@PostMapping("/")
+	@PostMapping("/api/*/")
 	@ResponseBody
 	public KeyLinkAttach putLink(@RequestBody Link link) {
 		return new KeyLinkAttach(repo.put(link), link);

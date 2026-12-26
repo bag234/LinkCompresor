@@ -8,6 +8,9 @@
       ports:
         - "127.0.0.1:8884:8080"
       restart: unless-stopped
+      depends_on:
+        redis_link:
+          condition: service_healthy
       environment:
         - APP_DOMAIN=l.mrbag.org
         - APP_DATA_MAIN=redis://:@redis_link:6379/1
@@ -23,6 +26,11 @@
     redis_link:
       image: redis:7
       container_name: redis_link
+      healthcheck:
+        test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
+        interval: 10s
+        timeout: 3s
+        retries: 5
       volumes:
         - redis_link:/data
 
