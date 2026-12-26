@@ -13,11 +13,11 @@
           condition: service_healthy
       environment:
         - APP_DOMAIN=l.mrbag.org
-        - APP_DATA_MAIN=redis://:@redis_link:6379/1
-        - APP_DATA_ALIAS=redis://:@redis_link:6379/2
+        - APP_DATA_MAIN=redis://redis_link:6379/1
+        - APP_DATA_ALIAS=redis://redis_link:6379/2
         - APP_HTTPS=true
       healthcheck:
-        test: ["CMD", "curl", "-f", "http://localhost:8080/api/health"]
+        test: ["CMD", "curl", "-fsS", "http://localhost:8080/api/health"]
         interval: 1m
         timeout: 15s
         retries: 5

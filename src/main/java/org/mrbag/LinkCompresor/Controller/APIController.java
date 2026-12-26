@@ -1,5 +1,7 @@
 package org.mrbag.LinkCompresor.Controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -19,6 +21,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 @RestController
 public class APIController {
 
+	private static final Logger log = LoggerFactory.getLogger(APIController.class);
+
 	LinkRepository repo;
 
 	@Autowired
@@ -33,7 +37,7 @@ public class APIController {
 				return ResponseEntity.ok(true);
 			}
 		} catch (RuntimeException e) {
-			return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(false);
+			log.warn("Redis alias health check failed", e);
 		}
 		return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(false);
 	}
